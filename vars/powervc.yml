@@ -108,6 +108,10 @@ pvcexpand_silent: false     # Options: true, false (run in silent mode)
 #config_policy variables
 policy: "" # Options: ppc, restricted
 
+# PowerVC OpsMgr Backup Variables (backup module)
+backup_nfs_server: ""                   # NFS server address to transfer the backup archive to
+backup_nfs_path: ""                     # Exported path on the NFS server (required with backup_nfs_server)
+
 # PowerVC OpsMgr Update Variables
 update_node: ""                         # Controller node hostname/IP for rolling upgrade
 update_skip_restart: false              # Skip restart for tasks with restart tag
@@ -120,6 +124,7 @@ update_state: "present"                 # State: present (update/prepare), absen
 
 # ISO download variables (use with update_prepare_isopath as URL)
 update_prepare_url: ""                  # URL to download ISO from (used as prepare_isopath)
+update_forcesync: false                 # Force remount/sync ISO to other nodes (use with update_prepare_isopath)
 update_http_username: ""                # HTTP Basic Auth username for ISO download
 update_http_password: ""                # HTTP Basic Auth password for ISO download (use vault)
 update_download_only: false             # Download ISO only, do not run setup-iso or update

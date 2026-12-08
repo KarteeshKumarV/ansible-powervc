@@ -79,6 +79,13 @@ options:
         opsmgr-only update).
     required: false
     type: str
+  forcesync:
+    description:
+      - Use with C(prepare_isopath) to force remount/sync of the ISO to other
+        nodes if it is not mounted.
+    required: false
+    type: bool
+    default: false
   http_username:
     description:
       - Username for HTTP Basic Authentication when C(prepare_isopath) is a URL.
@@ -294,6 +301,8 @@ def construct_command(params):
     # ---------------- PREPARE ISO ----------------
     if params.get("prepare_isopath"):
         command += f" --prepare {params['prepare_isopath']}"
+        if params.get("forcesync"):
+            command += " --forcesync"
         if params.get("http_username"):
             command += f" --username {params['http_username']}"
         if params.get("http_password"):
@@ -336,6 +345,7 @@ def run_cli_command():
             force=dict(type="bool", default=False),
             verbose=dict(type="bool", default=False),
             prepare_isopath=dict(type="str"),
+            forcesync=dict(type="bool", default=False),
             http_username=dict(type="str"),
             http_password=dict(type="str", no_log=True),
             download_only=dict(type="bool", default=False),
@@ -363,6 +373,13 @@ def run_cli_command():
                 changed=False,
                 failed=True,
                 msg="download_destination requires prepare_isopath to be set.",
+            )
+
+        if p.get("forcesync") and not p.get("prepare_isopath"):
+            module.fail_json(
+                changed=False,
+                failed=True,
+                msg="forcesync requires prepare_isopath to be set.",
             )
 
         # http_username / http_password are only meaningful with prepare_isopath
